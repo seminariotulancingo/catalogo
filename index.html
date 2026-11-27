@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo Digital Santo Tomás — Seminario de Tulancingo</title>
+  <style>
+    :root {
+      --bg: #f7f5f0;
+      --surface: #ffffff;
+      --surface-alt: #f1ede4;
+      --primary: #6b1d2f;
+      --primary-dark: #4f1321;
+      --accent: #b08938;
+      --text: #1f2421;
+      --text-muted: #5c635e;
+      --border: #e2dcd0;
+      --shadow: 0 2px 10px rgba(31, 36, 33, 0.06);
+      --radius: 10px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
+      color: #ffffff;
+      padding: 1.75rem 1.25rem 2.25rem;
+      border-bottom: 4px solid var(--accent);
+      text-align: center;
+    }
+
+    .header-inner {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .institution-tag {
+      display: inline-block;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #f3dfb3;
+      margin-bottom: 0.35rem;
+      font-weight: 600;
+    }
+
+    header h1 {
+      font-family: Georgia, "Times New Roman", serif;
+      font-size: clamp(1.5rem, 3.2vw, 2.2rem);
+      font-weight: 700;
+      letter-spacing: 0.01em;
+      margin-bottom: 0.25rem;
+    }
+
+    header p.subtitle {
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.86);
+    }
+
+    main {
+      width: 100%;
+      max-width: 1020px;
+      margin: -1.35rem auto 2.5rem;
+      padding: 0 1rem;
+      flex: 1;
+    }
+
+    .search-panel {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
+      padding: 1rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 0.65rem;
+      flex-wrap: wrap;
+    }
+
+    .input-wrap {
+      position: relative;
+      flex: 1 1 320px;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-size: 1rem;
+    }
+
+    #searchInput {
+      width: 100%;
+      padding: 0.75rem 2.4rem 0.75rem 2.5rem;
+      font-size: 1rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fcfbf9;
+      color: var(--text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+
+    #searchInput:focus {
+      outline: none;
+      border-color: var(--primary);
+      background: #ffffff;
+      box-shadow: 0 0 0 3px rgba(107, 29, 47, 0.12);
+    }
+
+    #clearBtn {
+      position: absolute;
+      right: 0.65rem;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 1.15rem;
+      cursor: pointer;
+      padding: 0.2rem 0.45rem;
+      border-radius: 4px;
+      display: none;
+    }
+
+    #clearBtn:hover {
+      color: var(--primary);
+      background: var(--surface-alt);
+    }
+
+    #fieldFilter, #sortSelect {
+      padding: 0.75rem 0.85rem;
+      font-size: 0.92rem;
+      border: 1.5px solid var(--border);
+      border-radius: 8px;
+      background: #fcfbf9;
+      color: var(--text);
+      cursor: pointer;
+    }
+
+    #fieldFilter:focus, #sortSelect:focus {
+      outline: none;
+      border-color: var(--primary);
+    }
+
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: 0.75rem;
+      padding-top: 0.65rem;
+      border-top: 1px solid var(--surface-alt);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .status-count strong {
+      color: var(--primary);
+    }
+
+    .quick-tips {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    .file-fallback {
+      background: var(--surface);
+      border: 1.5px dashed var(--accent);
+      border-radius: var(--radius);
+      padding: 2rem 1.5rem;
+      text-align: center;
+      margin: 1.5rem 0;
+      display: none;
+    }
+
+    .file-fallback h2 {
+      font-family: Georgia, serif;
+      color: var(--primary);
+      margin-bottom: 0.5rem;
+      font-size: 1.25rem;
+    }
+
+    .file-fallback p {
+      color: var(--text-muted);
+      max-width: 540px;
+      margin: 0 auto 1.1rem;
+      font-size: 0.94rem;
+    }
+
+    .btn-primary {
+      display: inline-block;
+      background: var(--primary);
+      color: #fff;
+      border: none;
+      padding: 0.7rem 1.3rem;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-dark);
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    .book-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 0.95rem 1.15rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease;
+      content-visibility: auto;
+      contain-intrinsic-size: auto 84px;
+    }
+
+    .book-card:hover {
+      border-color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    .book-main {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .book-title {
+      font-weight: 700;
+      font-size: 1.02rem;
+      color: var(--text);
+      margin-bottom: 0.18rem;
+      word-wrap: break-word;
+    }
+
+    .book-tomo {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      background: var(--surface-alt);
+      color: var(--primary);
+      padding: 0.1rem 0.45rem;
+      border-radius: 4px;
+      margin-left: 0.35rem;
+      vertical-align: middle;
+    }
+
+    .book-subtitle {
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .book-meta {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem 1rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .book-meta span strong {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .book-side {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .year-badge {
+      background: #fdf8ee;
+      border: 1px solid #e3cf9d;
+      color: #6e4e12;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 0.22rem 0.55rem;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .pagination {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 0.38rem;
+      margin-top: 1.5rem;
+      flex-wrap: wrap;
+    }
+
+    .page-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 0.45rem 0.78rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+
+    .page-btn:hover:not(:disabled):not(.active) {
+      border-color: var(--primary);
+      color: var(--primary);
+    }
+
+    .page-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+      font-weight: 600;
+      cursor: default;
+    }
+
+    .page-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .page-ellipsis {
+      color: var(--text-muted);
+      padding: 0 0.25rem;
+      font-size: 0.88rem;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 3rem 1rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      color: var(--text-muted);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(20, 22, 21, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal {
+      background: var(--surface);
+      border-radius: 12px;
+      max-width: 600px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.22);
+      border-top: 5px solid var(--primary);
+      padding: 1.5rem;
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 1rem;
+      margin-bottom: 1rem;
+    }
+
+    .modal-header h2 {
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      color: var(--primary);
+      line-height: 1.3;
+    }
+
+    .modal-close {
+      background: var(--surface-alt);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      color: var(--text);
+      flex-shrink: 0;
+    }
+
+    .modal-close:hover {
+      background: #e3dcd0;
+    }
+
+    .detail-grid {
+      display: grid;
+      grid-template-columns: 140px 1fr;
+      gap: 0.55rem 0.75rem;
+      font-size: 0.92rem;
+      border-top: 1px solid var(--border);
+      padding-top: 1rem;
+    }
+
+    .detail-label {
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .detail-value {
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .modal-actions {
+      margin-top: 1.25rem;
+      padding-top: 0.9rem;
+      border-top: 1px solid var(--surface-alt);
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+    }
+
+    .btn-secondary {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.95rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      cursor: pointer;
+      font-weight: 500;
+    }
+
+    .btn-secondary:hover {
+      background: #e5dfd2;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.25rem;
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border-top: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    @media (max-width: 640px) {
+      .book-card {
+        flex-direction: column;
+      }
+      .book-side {
+        flex-direction: row;
+        align-items: center;
+        width: 100%;
+        justify-content: flex-start;
+        border-top: 1px solid var(--surface-alt);
+        padding-top: 0.5rem;
+      }
+      .detail-grid {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+      .detail-label {
+        margin-top: 0.4rem;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div class="institution-tag">Biblioteca del Seminario de Tulancingo</div>
+      <h1>Catálogo Digital Santo Tomás</h1>
+      <p class="subtitle">Consulta rápida del acervo bibliográfico</p>
+    </div>
+  </header>
+
+  <main>
+    <section class="search-panel" aria-label="Buscador de libros">
+      <div class="search-row">
+        <div class="input-wrap">
+          <span class="search-icon" aria-hidden="true">&#128269;</span>
+          <input
+            type="search"
+            id="searchInput"
+            placeholder="Buscar por título, autor, tema, colección o ISBN..."
+            autocomplete="off"
+            autofocus
+          />
+          <button type="button" id="clearBtn" title="Limpiar búsqueda">&times;</button>
+        </div>
+
+        <select id="fieldFilter" aria-label="Filtrar por campo">
+          <option value="all">Todos los campos</option>
+          <option value="titulo">Título / Subtítulo</option>
+          <option value="autor">Autor</option>
+          <option value="coleccion">Colección</option>
+          <option value="isbn">ISBN / Código</option>
+        </select>
+
+        <select id="sortSelect" aria-label="Ordenar resultados">
+          <option value="relevance">Orden: Original</option>
+          <option value="title_asc">Título (A - Z)</option>
+          <option value="author_asc">Autor (A - Z)</option>
+          <option value="year_desc">Año (más reciente)</option>
+          <option value="year_asc">Año (más antiguo)</option>
+        </select>
+      </div>
+
+      <div class="status-bar">
+        <div class="status-count" id="statusCount">Cargando catálogo...</div>
+        <div class="quick-tips">Sugerencia: puedes escribir varias palabras (ej. <em>juan brown</em>) · Atajo: <strong>/</strong></div>
+      </div>
+    </section>
+
+    <div class="file-fallback" id="fileFallback">
+      <h2>No se detectó automáticamente la base de datos</h2>
+      <p>
+        Puedes seleccionar manualmente un archivo <strong>.js</strong> o <strong>.json</strong> del catálogo desde tu equipo:
+      </p>
+      <label class="btn-primary">
+        Seleccionar archivo de libros
+        <input type="file" id="manualFileInput" accept=".js,.json" style="display:none" />
+      </label>
+    </div>
+
+    <div class="results-list" id="resultsList"></div>
+    <nav class="pagination" id="pagination" aria-label="Paginación"></nav>
+  </main>
+
+  <footer>
+    Catálogo Digital Santo Tomás &middot; Seminario de Tulancingo
+  </footer>
+
+  <!-- Modal de ficha bibliográfica -->
+  <div class="modal-backdrop" id="modalBackdrop" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modal-header">
+        <h2 id="modalTitle">Ficha Bibliográfica</h2>
+        <button type="button" class="modal-close" id="modalClose" aria-label="Cerrar">&times;</button>
+      </div>
+      <div class="detail-grid" id="modalBody"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" id="copyInfoBtn">Copiar ficha</button>
+        <button type="button" class="btn-primary" id="modalCloseFooter">Cerrar</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Carga automática del archivo .js comprimido (Libro1_2.min.js o Libro1.min.js) -->
+  <script src="Libro1_2.min.js"></script>
+  <script>
+    if (typeof libros === "undefined" && typeof CATALOG_DATA === "undefined") {
+      document.write('<script src="Libro1.min.js"><\/script>');
+    }
+  </script>
+
+  <script>
+    (function () {
+      const PAGE_SIZE = 50;
+      let catalog = [];
+      let filtered = [];
+      let currentPage = 1;
+      let selectedBook = null;
+
+      const searchInput = document.getElementById("searchInput");
+      const clearBtn = document.getElementById("clearBtn");
+      const fieldFilter = document.getElementById("fieldFilter");
+      const sortSelect = document.getElementById("sortSelect");
+      const statusCount = document.getElementById("statusCount");
+      const resultsList = document.getElementById("resultsList");
+      const pagination = document.getElementById("pagination");
+      const fileFallback = document.getElementById("fileFallback");
+      const manualFileInput = document.getElementById("manualFileInput");
+
+      const modalBackdrop = document.getElementById("modalBackdrop");
+      const modalTitle = document.getElementById("modalTitle");
+      const modalBody = document.getElementById("modalBody");
+      const modalClose = document.getElementById("modalClose");
+      const modalCloseFooter = document.getElementById("modalCloseFooter");
+      const copyInfoBtn = document.getElementById("copyInfoBtn");
+
+      const collator = new Intl.Collator("es", { sensitivity: "base" });
+
+      function normalizeText(str) {
+        if (!str) return "";
+        return String(str)
+          .toLowerCase()
+          .normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "")
+          .replace(/\s+/g, " ")
+          .trim();
+      }
+
+      function escapeHtml(str) {
+        if (str === null || str === undefined) return "";
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function buildBookObject(data) {
+        const normTitulo = normalizeText(data.titulo + " " + data.subtitulo + " " + data.tituloOriginal);
+        const normAutor = normalizeText(data.autor);
+        const normColeccion = normalizeText(data.coleccion);
+        const normIsbn = normalizeText(data.isbn + " " + data.codigo);
+        const normAll = (normTitulo + " " + normAutor + " " + normColeccion + " " + normIsbn + " " + data.anio).trim();
+        const anioParsed = parseInt(data.anio, 10);
+
+        return {
+          id: data.id,
+          titulo: data.titulo || "(Sin título)",
+          subtitulo: data.subtitulo || "",
+          tituloOriginal: data.tituloOriginal || "",
+          tomo: data.tomo || "",
+          vol: data.vol || "",
+          autor: data.autor || "Autor no especificado",
+          anio: data.anio || "",
+          anioNum: Number.isFinite(anioParsed) ? anioParsed : null,
+          paginas: data.paginas || "",
+          isbn: data.isbn || "",
+          coleccion: data.coleccion || "",
+          codigo: data.codigo || "",
+          normTitulo,
+          normAutor,
+          normColeccion,
+          normIsbn,
+          normAll
+        };
+      }
+
+      // Procesa registros provenientes de Libro1_2.min.js / Libro1.min.js (arreglo `libros`)
+      function parseRawRecord(raw, idx) {
+        const titulo = (raw["Título"] || "").toString().trim();
+        const subtitulo = (raw["Subtítulo"] || "").toString().replace(/""+$/g, "").trim();
+        const tituloOriginal = (raw["Título original "] || raw["Título original"] || "")
+          .toString()
+          .replace(/""+$/g, "")
+          .trim();
+
+        const tomo = raw["Column3"] ? String(raw["Column3"]).trim() : "";
+        const vol = raw["Column4"] ? String(raw["Column4"]).trim() : "";
+
+        const candidateFields = [
+          raw["Autor"],
+          raw["ISBN"],
+          raw["Column10"],
+          raw["Column11"],
+          raw["Column12"]
+        ];
+
+        let rawAutorField = "";
+        let foundIdx = -1;
+        for (let i = 0; i < candidateFields.length; i++) {
+          const val = candidateFields[i];
+          if (val && typeof val === "string" && (val.includes("Pags.:") || /\b(1[5-9]\d{2}|20\d{2}|M[DCXVI]+)\b/.test(val))) {
+            rawAutorField = val.trim();
+            foundIdx = i;
+            break;
+          }
+        }
+        if (!rawAutorField && raw["Autor"]) {
+          rawAutorField = String(raw["Autor"]).trim();
+        }
+
+        let autor = rawAutorField;
+        let anio = raw["Column36"] ? String(raw["Column36"]).trim() : "";
+        let paginas = "";
+
+        if (rawAutorField) {
+          const pagsMatch = rawAutorField.match(/Pags\.?:\s*(\d+)/i);
+          if (pagsMatch) paginas = pagsMatch[1];
+
+          const yearMatch = rawAutorField.match(/\.\s*((?:1[4-9]\d{2}|20\d{2}|M[DCXVI]{2,}))\b/);
+          if (yearMatch) anio = yearMatch[1];
+
+          autor = rawAutorField
+            .split(/\.\s*(?:1[4-9]\d{2}|20\d{2}|M[DCXVI]{2,}|\d+x\d+|Pags\.?:)/i)[0]
+            .replace(/^\.+|\.+$/g, "")
+            .trim();
+        }
+
+        if (!paginas && raw["Column41"] && Number(raw["Column41"]) > 0) {
+          paginas = String(Math.round(Number(raw["Column41"])));
+        }
+        if (!anio || anio === "0" || anio === "210" || anio === "0 00") {
+          anio = "";
+        }
+
+        let isbn = "";
+        if (foundIdx === 0 && raw["ISBN"]) {
+          isbn = String(raw["ISBN"]).trim();
+        } else if (foundIdx > 0 && candidateFields[foundIdx + 1]) {
+          const nextVal = String(candidateFields[foundIdx + 1]).trim();
+          if (/^[\dXx\s-]{7,}$/.test(nextVal)) isbn = nextVal;
+        }
+
+        let coleccion = "";
+        const colCandidates = [raw["Colección "], raw["Colección"], raw["Column23"], raw["Column24"], raw["Column25"]];
+        for (const c of colCandidates) {
+          if (c && typeof c === "string" && c.trim().length > 2 && !/^\d+(\s*[A-Z])?$/.test(c.trim())) {
+            coleccion = c.trim();
+            break;
+          }
+        }
+
+        const id = raw["Column1"] || idx + 1;
+        const codigo = raw["Código"] && Number(raw["Código"]) > 0 ? String(Math.round(Number(raw["Código"]))) : "";
+
+        return buildBookObject({
+          id,
+          titulo,
+          subtitulo,
+          tituloOriginal,
+          tomo,
+          vol,
+          autor,
+          anio,
+          paginas,
+          isbn,
+          coleccion,
+          codigo
+        });
+      }
+
+      function initFromCompact(payload) {
+        if (!payload || !Array.isArray(payload.b) || payload.b.length === 0) {
+          fileFallback.style.display = "block";
+          statusCount.textContent = "Esperando base de datos...";
+          return;
+        }
+        fileFallback.style.display = "none";
+        const cols = Array.isArray(payload.c) ? payload.c : [];
+        const rows = payload.b;
+        const len = rows.length;
+        catalog = new Array(len);
+
+        for (let i = 0; i < len; i++) {
+          const r = rows[i];
+          const colIdx = r[10];
+          catalog[i] = buildBookObject({
+            id: r[0],
+            titulo: r[1] || "",
+            subtitulo: r[2] || "",
+            tituloOriginal: r[3] || "",
+            tomo: r[4] || "",
+            vol: r[5] || "",
+            autor: r[6] || "",
+            anio: r[7] || "",
+            paginas: r[8] || "",
+            isbn: r[9] || "",
+            coleccion: (typeof colIdx === "number" && colIdx >= 0 && cols[colIdx]) ? cols[colIdx] : "",
+            codigo: r[11] || ""
+          });
+        }
+        applySearch();
+      }
+
+      function initFromRawArray(rawArray) {
+        if (!Array.isArray(rawArray) || rawArray.length === 0) {
+          fileFallback.style.display = "block";
+          statusCount.textContent = "Esperando base de datos...";
+          return;
+        }
+        fileFallback.style.display = "none";
+        catalog = rawArray.map(parseRawRecord);
+        applySearch();
+      }
+
+      function applySearch() {
+        const rawQuery = searchInput.value;
+        clearBtn.style.display = rawQuery.length > 0 ? "block" : "none";
+
+        const query = normalizeText(rawQuery);
+        const field = fieldFilter.value;
+        const sort = sortSelect.value;
+
+        if (!query) {
+          filtered = sort === "relevance" ? catalog : catalog.slice();
+        } else {
+          const terms = query.split(" ").filter(Boolean);
+          const termCount = terms.length;
+          filtered = catalog.filter((book) => {
+            const target =
+              field === "titulo"
+                ? book.normTitulo
+                : field === "autor"
+                ? book.normAutor
+                : field === "coleccion"
+                ? book.normColeccion
+                : field === "isbn"
+                ? book.normIsbn
+                : book.normAll;
+            for (let i = 0; i < termCount; i++) {
+              if (!target.includes(terms[i])) return false;
+            }
+            return true;
+          });
+        }
+
+        if (sort === "title_asc") {
+          filtered.sort((a, b) => collator.compare(a.normTitulo, b.normTitulo));
+        } else if (sort === "author_asc") {
+          filtered.sort((a, b) => collator.compare(a.normAutor, b.normAutor));
+        } else if (sort === "year_desc") {
+          filtered.sort((a, b) => (b.anioNum ?? -1) - (a.anioNum ?? -1));
+        } else if (sort === "year_asc") {
+          filtered.sort((a, b) => (a.anioNum ?? 99999) - (b.anioNum ?? 99999));
+        }
+
+        currentPage = 1;
+        renderPage();
+      }
+
+      function renderPage() {
+        const total = filtered.length;
+        const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
+        if (currentPage > totalPages) currentPage = totalPages;
+
+        const start = (currentPage - 1) * PAGE_SIZE;
+        const end = Math.min(start + PAGE_SIZE, total);
+        const slice = filtered.slice(start, end);
+
+        if (total === 0) {
+          statusCount.innerHTML = `<strong>0</strong> libros encontrados de ${catalog.length.toLocaleString("es-MX")}`;
+          resultsList.innerHTML = `
+            <div class="empty-state">
+              <p><strong>No se encontraron libros con esa búsqueda.</strong></p>
+              <p style="margin-top:0.35rem;font-size:0.9rem;">Intenta con menos palabras, otro apellido o cambia el filtro a "Todos los campos".</p>
+            </div>
+          `;
+          pagination.innerHTML = "";
+          return;
+        }
+
+        statusCount.innerHTML = `Mostrando <strong>${(start + 1).toLocaleString("es-MX")}–${end.toLocaleString("es-MX")}</strong> de <strong>${total.toLocaleString("es-MX")}</strong> libros (acervo total: ${catalog.length.toLocaleString("es-MX")})`;
+
+        resultsList.innerHTML = slice
+          .map((book, i) => {
+            const tomoVol = [
+              book.tomo ? `Tomo ${book.tomo}` : "",
+              book.vol ? `Vol. ${book.vol}` : ""
+            ]
+              .filter(Boolean)
+              .join(" · ");
+
+            return `
+              <article class="book-card" data-idx="${start + i}" tabindex="0" role="button" aria-label="Ver detalles de ${escapeHtml(book.titulo)}">
+                <div class="book-main">
+                  <div class="book-title">
+                    ${escapeHtml(book.titulo)}
+                    ${tomoVol ? `<span class="book-tomo">${escapeHtml(tomoVol)}</span>` : ""}
+                  </div>
+                  ${book.subtitulo ? `<div class="book-subtitle">${escapeHtml(book.subtitulo)}</div>` : ""}
+                  <div class="book-meta">
+                    <span><strong>Autor:</strong> ${escapeHtml(book.autor)}</span>
+                    ${book.coleccion ? `<span><strong>Colección:</strong> ${escapeHtml(book.coleccion)}</span>` : ""}
+                    ${book.paginas ? `<span><strong>Págs.:</strong> ${escapeHtml(book.paginas)}</span>` : ""}
+                    ${book.isbn ? `<span><strong>ISBN:</strong> ${escapeHtml(book.isbn)}</span>` : ""}
+                  </div>
+                </div>
+                ${book.anio ? `<div class="book-side"><span class="year-badge">Año: ${escapeHtml(book.anio)}</span></div>` : ""}
+              </article>
+            `;
+          })
+          .join("");
+
+        renderPagination(totalPages);
+      }
+
+      function renderPagination(totalPages) {
+        if (totalPages <= 1) {
+          pagination.innerHTML = "";
+          return;
+        }
+
+        const pages = [];
+        const delta = 2;
+        const left = Math.max(2, currentPage - delta);
+        const right = Math.min(totalPages - 1, currentPage + delta);
+
+        pages.push(1);
+        if (left > 2) pages.push("...");
+        for (let p = left; p <= right; p++) pages.push(p);
+        if (right < totalPages - 1) pages.push("...");
+        if (totalPages > 1) pages.push(totalPages);
+
+        const pageButtons = pages
+          .map((p) =>
+            p === "..."
+              ? `<span class="page-ellipsis">&hellip;</span>`
+              : `<button type="button" class="page-btn ${p === currentPage ? "active" : ""}" data-page="${p}" ${p === currentPage ? 'aria-current="page"' : ""}>${p}</button>`
+          )
+          .join("");
+
+        pagination.innerHTML = `
+          <button type="button" class="page-btn" data-page="${currentPage - 1}" ${currentPage === 1 ? "disabled" : ""}>&lsaquo; Anterior</button>
+          ${pageButtons}
+          <button type="button" class="page-btn" data-page="${currentPage + 1}" ${currentPage === totalPages ? "disabled" : ""}>Siguiente &rsaquo;</button>
+        `;
+      }
+
+      function openModal(book) {
+        selectedBook = book;
+        modalTitle.textContent = book.titulo;
+
+        const rows = [
+          ["Autor", book.autor],
+          ["Subtítulo", book.subtitulo],
+          ["Título original", book.tituloOriginal],
+          ["Tomo / Volumen", [book.tomo ? `Tomo ${book.tomo}` : "", book.vol ? `Vol. ${book.vol}` : ""].filter(Boolean).join(" · ")],
+          ["Año", book.anio],
+          ["Páginas", book.paginas],
+          ["Colección", book.coleccion],
+          ["ISBN", book.isbn],
+          ["Código interno", book.codigo],
+          ["Núm. registro", book.id]
+        ].filter(([, val]) => val !== "" && val !== null && val !== undefined);
+
+        modalBody.innerHTML = rows
+          .map(
+            ([label, val]) => `
+            <div class="detail-label">${escapeHtml(label)}</div>
+            <div class="detail-value">${escapeHtml(val)}</div>
+          `
+          )
+          .join("");
+
+        modalBackdrop.classList.add("open");
+      }
+
+      function closeModal() {
+        modalBackdrop.classList.remove("open");
+        selectedBook = null;
+      }
+
+      let debounceTimer = null;
+      searchInput.addEventListener("input", () => {
+        clearTimeout(debounceTimer);
+        debounceTimer = setTimeout(applySearch, 90);
+      });
+
+      clearBtn.addEventListener("click", () => {
+        searchInput.value = "";
+        searchInput.focus();
+        applySearch();
+      });
+
+      fieldFilter.addEventListener("change", applySearch);
+      sortSelect.addEventListener("change", applySearch);
+
+      resultsList.addEventListener("click", (e) => {
+        const card = e.target.closest(".book-card");
+        if (!card) return;
+        const idx = Number(card.dataset.idx);
+        if (filtered[idx]) openModal(filtered[idx]);
+      });
+
+      resultsList.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          const card = e.target.closest(".book-card");
+          if (!card) return;
+          e.preventDefault();
+          const idx = Number(card.dataset.idx);
+          if (filtered[idx]) openModal(filtered[idx]);
+        }
+      });
+
+      pagination.addEventListener("click", (e) => {
+        const btn = e.target.closest(".page-btn");
+        if (!btn || btn.disabled || btn.classList.contains("active")) return;
+        currentPage = Number(btn.dataset.page);
+        renderPage();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+
+      modalClose.addEventListener("click", closeModal);
+      modalCloseFooter.addEventListener("click", closeModal);
+      modalBackdrop.addEventListener("click", (e) => {
+        if (e.target === modalBackdrop) closeModal();
+      });
+
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && modalBackdrop.classList.contains("open")) {
+          closeModal();
+        } else if (e.key === "/" && document.activeElement !== searchInput && !modalBackdrop.classList.contains("open")) {
+          e.preventDefault();
+          searchInput.focus();
+        }
+      });
+
+      copyInfoBtn.addEventListener("click", () => {
+        if (!selectedBook) return;
+        const text = [
+          `Título: ${selectedBook.titulo}`,
+          selectedBook.subtitulo ? `Subtítulo: ${selectedBook.subtitulo}` : "",
+          `Autor: ${selectedBook.autor}`,
+          selectedBook.anio ? `Año: ${selectedBook.anio}` : "",
+          selectedBook.coleccion ? `Colección: ${selectedBook.coleccion}` : "",
+          selectedBook.isbn ? `ISBN: ${selectedBook.isbn}` : ""
+        ]
+          .filter(Boolean)
+          .join("\n");
+
+        navigator.clipboard.writeText(text).then(() => {
+          const orig = copyInfoBtn.textContent;
+          copyInfoBtn.textContent = "¡Copiado!";
+          setTimeout(() => (copyInfoBtn.textContent = orig), 1500);
+        });
+      });
+
+      // Carga manual: soporta .js comprimido (Libro1_2.min.js), .js normal (Libro1.min.js / Libro1.js) y .json
+      manualFileInput.addEventListener("change", (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+        statusCount.textContent = "Procesando archivo...";
+        const reader = new FileReader();
+        reader.onload = function (ev) {
+          try {
+            const text = ev.target.result.trim();
+
+            if (file.name.toLowerCase().endsWith(".json")) {
+              const parsed = JSON.parse(text);
+              if (parsed && Array.isArray(parsed.b)) {
+                initFromCompact(parsed);
+                return;
+              }
+              if (Array.isArray(parsed)) {
+                initFromRawArray(parsed);
+                return;
+              }
+              throw new Error("JSON no válido");
+            }
+
+            // Evalúa archivos .js (incluyendo const _k=[...];const libros=[[...]].map(...))
+            const loaderFn = new Function(
+              text +
+                '\nreturn { compact: typeof CATALOG_DATA !== "undefined" ? CATALOG_DATA : null, raw: typeof libros !== "undefined" ? libros : null };'
+            );
+            const result = loaderFn();
+
+            if (result.compact && Array.isArray(result.compact.b)) {
+              initFromCompact(result.compact);
+            } else if (Array.isArray(result.raw)) {
+              initFromRawArray(result.raw);
+            } else {
+              throw new Error("No se encontraron datos válidos en el archivo");
+            }
+          } catch (err) {
+            console.error(err);
+            statusCount.textContent = "Error al leer el archivo";
+            alert("No se pudo leer la lista de libros del archivo seleccionado.");
+          }
+        };
+        reader.readAsText(file, "utf-8");
+      });
+
+      window.addEventListener("DOMContentLoaded", () => {
+        if (typeof CATALOG_DATA !== "undefined") {
+          initFromCompact(CATALOG_DATA);
+        } else if (typeof libros !== "undefined" && Array.isArray(libros)) {
+          initFromRawArray(libros);
+        } else {
+          fileFallback.style.display = "block";
+          statusCount.textContent = "Base de datos no cargada";
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
